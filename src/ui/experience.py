@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from i18n import tr
+import demo_limit
 from ui.icons import icon_pixmap
 from ui.motion import animate_number, fade_in, motion_enabled
 from ui.preview import PdfPreviewWorker
@@ -211,6 +212,7 @@ class DropSurface(QWidget):
         self._heat = 0.0
         self._hot = False
         self._busy = False
+        self._locked = False
         self._dash_anim = None
         self._heat_anim = None
 
@@ -272,6 +274,12 @@ class DropSurface(QWidget):
         if not self._hot:
             self._sync_copy()
 
+    def set_locked(self, locked):
+        self._locked = bool(locked)
+        self.setCursor(Qt.ArrowCursor if self._locked else Qt.PointingHandCursor)
+        if not self._hot:
+            self._sync_copy()
+
     def show_names(self, names):
         names = list(names or [])
         if not names:
@@ -290,6 +298,10 @@ class DropSurface(QWidget):
         self._sync_copy()
 
     def _sync_copy(self):
+        if self._locked and not self._hot and not self._busy:
+            self.title.setText(tr("demo.stopped_title"))
+            self.hint.setText(tr("demo.stopped_hint", limit=demo_limit.LIMIT))
+            return
         if self._hot:
             self.title.setText(tr("drop.release"))
         elif self._busy:
@@ -366,7 +378,7 @@ class DropSurface(QWidget):
         painter.end()
 
     def mouseReleaseEvent(self, event):
-        if event.button() == Qt.LeftButton:
+        if event.button() == Qt.LeftButton and not self._locked:
             self.clicked.emit()
         super().mouseReleaseEvent(event)
 
@@ -409,6 +421,7 @@ class DropZone(QFrame):
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setAcceptDrops(True)
         self._busy = False
+        self._preview_left = None
         self.setMinimumHeight(200)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._clear_timer = QTimer(self)
@@ -481,10 +494,28 @@ class DropZone(QFrame):
 
     def retranslate(self):
         self.heading.setText(tr("drop.title"))
-        self.hint.setText(tr("drop.hint"))
+        self._apply_preview_copy()
         self.surface.retranslate()
 
+    def set_preview(self, left, limit):
+        self._preview_left = left
+        self._preview_limit = limit
+        self._apply_preview_copy()
+        self.surface.set_locked(left <= 0)
+
+    def _apply_preview_copy(self):
+        if self._preview_left is None:
+            self.hint.setText(tr("drop.hint"))
+            return
+        if self._preview_left <= 0:
+            self.hint.setText(tr("demo.stopped_title"))
+            return
+        self.hint.setText(tr("demo.hint", left=self._preview_left, limit=self._preview_limit))
+
     def _drag_enter(self, event):
+        if self.surface._locked:
+            event.ignore()
+            return
         if local_pdfs(event.mimeData()):
             event.acceptProposedAction()
             self.surface.set_hot(True)
@@ -492,6 +523,9 @@ class DropZone(QFrame):
             event.ignore()
 
     def _drag_move(self, event):
+        if self.surface._locked:
+            event.ignore()
+            return
         if local_pdfs(event.mimeData()):
             event.acceptProposedAction()
         else:
@@ -502,6 +536,10 @@ class DropZone(QFrame):
         event.accept()
 
     def _drop(self, event):
+        if self.surface._locked:
+            self.surface.set_hot(False)
+            event.ignore()
+            return
         found = local_pdfs(event.mimeData())
         self.surface.set_hot(False)
         if not found:

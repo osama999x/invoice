@@ -37,6 +37,30 @@ _STRINGS = {
         "PDF only · one scan = one invoice",
         "Apenas PDF · uma digitalização = uma fatura",
     ),
+    "demo.hint": (
+        "Preview · {left} of {limit} left",
+        "Pré-visualização · {left} de {limit}",
+    ),
+    "demo.stopped_title": (
+        "Preview limit reached",
+        "Limite da pré-visualização atingido",
+    ),
+    "demo.stopped_hint": (
+        "This build organizes {limit} invoices, then stops.",
+        "Esta versão organiza {limit} faturas e depois para.",
+    ),
+    "demo.reason": (
+        "Preview limit of {limit} invoices",
+        "Limite de {limit} faturas nesta pré-visualização",
+    ),
+    "demo.dialog.title": (
+        "Preview limit reached",
+        "Limite da pré-visualização atingido",
+    ),
+    "demo.dialog.body": (
+        "This preview build has organized its {limit} invoices. New invoices will not be processed.",
+        "Esta versão de demonstração já organizou as suas {limit} faturas. As novas faturas não serão processadas.",
+    ),
     "drop.release": ("Release to add PDF invoices", "Largue para adicionar faturas PDF"),
     "drop.processing": ("Processing…", "A processar…"),
     "drop.prompt": ("Drop invoice PDFs here", "Largue os PDFs das faturas aqui"),
@@ -64,6 +88,7 @@ _STRINGS = {
     "status.others": ("Others", "Outros"),
     "status.duplicate": ("Duplicate", "Duplicado"),
     "status.error": ("Error", "Erro"),
+    "status.demo_limit": ("Stopped", "Parada"),
     "row.pending": ("Pending ({tax})", "Pendente ({tax})"),
     "table.title": ("Recent invoices", "Faturas recentes"),
     "table.search": (
@@ -267,6 +292,10 @@ _STRINGS = {
         "{name} -> erro inesperado: {error}",
     ),
     "log.result": ("{name} -> {status}", "{name} -> {status}"),
+    "log.demo_remaining": (
+        "Preview build: {left} of {limit} invoices remaining.",
+        "Versão de demonstração: faltam {left} de {limit} faturas.",
+    ),
     "reason.unknown_supplier": (
         "Unknown supplier: {tax}",
         "Fornecedor desconhecido: {tax}",

@@ -22,6 +22,7 @@ from mailer import ReportService, should_prompt_today
 from intake import FolderWatch, InvoiceWorker, stage_pdf
 import paths
 from processor import resolve_pending_for_supplier
+import demo_limit
 from ui.dialogs import InvoiceDetailsDialog, ReportEmailDialog, RegisterSupplierDialog
 from ui.export_page import ExportPage
 from ui.motion import fade_in, rise_in
@@ -176,6 +177,9 @@ class MainWindow(QMainWindow):
         self.start_watching()
         QTimer.singleShot(40, self._entrance)
         self.activity.append_line(tr("log.documents", path=paths.ROOT))
+        self.activity.append_line(
+            tr("log.demo_remaining", left=demo_limit.remaining(), limit=demo_limit.LIMIT)
+        )
         self.activity.append_line(tr("log.watching", path=paths.INPUT_FOLDER))
 
     def _choose_language(self, code):
@@ -264,6 +268,16 @@ class MainWindow(QMainWindow):
         self.stats.show_stats(stats)
         self.invoices.reload()
         self.queue.show_state(self.worker.snapshot(), stats, self._current_pdf)
+        left = demo_limit.remaining()
+        was = getattr(self, "_demo_left", left)
+        self._demo_left = left
+        self.drop_zone.set_preview(left, demo_limit.LIMIT)
+        if was > 0 and left <= 0:
+            QMessageBox.information(
+                self,
+                tr("demo.dialog.title"),
+                tr("demo.dialog.body", limit=demo_limit.LIMIT),
+            )
 
     def _on_processing(self, path):
         self._current_pdf = path or ""
@@ -385,6 +399,9 @@ class MainWindow(QMainWindow):
             self.accept_files([Path(path) for path in selected])
 
     def accept_files(self, file_paths):
+        if demo_limit.remaining() <= 0:
+            self._show_demo_limit()
+            return
         added = []
         problems = []
         for source in file_paths:
@@ -414,6 +431,13 @@ class MainWindow(QMainWindow):
             self.toasts.show_toast(problems[0], level)
         elif added:
             self.drop_zone.show_feedback("ok", tr("drop.added"))
+
+    def _show_demo_limit(self):
+        message = tr("demo.dialog.body", limit=demo_limit.LIMIT)
+        self.activity.append_line(tr("demo.stopped_title"))
+        self.drop_zone.show_feedback("error", tr("demo.stopped_title"))
+        self.toasts.show_toast(tr("demo.stopped_title"), "error")
+        QMessageBox.information(self, tr("demo.dialog.title"), message)
 
     def open_invoice(self, stored):
         if not stored:
