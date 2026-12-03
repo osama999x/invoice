@@ -1,0 +1,10 @@
+{
+  "storage_root": "D:\\InvoiceAutomation",
+  "language": "en",
+  "report_email_dpapi": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAUo1FFWA9ok2k78v1LbP/tAAAAAAuAAAAUABPAEwASQBDAEEATABDAE8AIAByAGUAcABvAHIAdAAgAGUAbQBhAGkAbAAAABBmAAAAAQAAIAAAAKatnRsjaN9oTRTaj1cRZQ07pekogr9QDUem7Z6haG+rAAAAAA6AAAAAAgAAIAAAAGJU+a/bGRAqPrAthhLVcAnxONk2Tcp3ZKRcnyNNOtltIAAAAI0wCBpA3WG1si0iYStav6j72aMyH2QLD8lwtmNfQxlEQAAAAMv1aep/vo0oLSS3TZv9TeoutHdstdk8IVfrpDPnSXC3Pv3KYhDk4CzISYJ2HdHWd61lMmBUVRY/LCHz/mSpylE=",
+  "report_cron": "49 2 * * *",
+  "report_schedule_mode": "custom",
+  "report_timezone": "Asia/Karachi",
+  "smtp_password_sealed": "1NMSfYsaQ4fFIlNhF8RYGTpcqBOKpd0zOOZN6bEwV7s=",
+  "report_last_slot": "2026-12-02T02:49"
+}

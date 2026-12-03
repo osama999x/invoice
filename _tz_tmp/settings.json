@@ -1,0 +1,9 @@
+{
+  "storage_root": "D:\\InvoiceAutomation",
+  "language": "en",
+  "report_cron": "30 9 * * *",
+  "report_schedule_mode": "daily",
+  "report_timezone": "Europe/Lisbon",
+  "report_email_dpapi": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAUo1FFWA9ok2k78v1LbP/tAAAAAAuAAAAUABPAEwASQBDAEEATABDAE8AIAByAGUAcABvAHIAdAAgAGUAbQBhAGkAbAAAABBmAAAAAQAAIAAAAFwKR8opQxIziT8nuULHsPMkI2OkVdL/YBA3fyMTcTQkAAAAAA6AAAAAAgAAIAAAACgDr1dDD0OthUeJFJYQr3Kr88NgYu31q6omoFo5R537IAAAAGvjJLkkPbIDRVIWm+RXW1ftMCqRfTD49MN1zX90MZ4iQAAAAGUpeNJwwXNGZPwR8a1wsgdQ5eGirKhhiBwM1sLa6r4ck+sqXziFw8AkhJVQblo46TOnsh2KBdVCII7LWa4h2eA=",
+  "smtp_password_sealed": "HkUzowFWAXBuiCFzwCssOuaraTzGbIiFvsDH3n8E"
+}
