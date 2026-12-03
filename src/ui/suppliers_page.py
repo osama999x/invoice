@@ -113,6 +113,7 @@ class SuppliersPage(QWidget):
 
         card = QFrame()
         card.setObjectName("panel")
+        card.setAttribute(Qt.WA_StyledBackground, True)
         card.setMinimumWidth(0)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         card_layout = QVBoxLayout(card)

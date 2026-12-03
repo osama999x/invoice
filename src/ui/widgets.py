@@ -75,6 +75,7 @@ class FittingScrollArea(QScrollArea):
         self.setFrameShape(QFrame.NoFrame)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         self.verticalScrollBar().setSingleStep(24)
 
     def resizeEvent(self, event):
@@ -91,6 +92,7 @@ class StatCard(QFrame):
     def __init__(self, caption, accent, soft_bg, icon_name):
         super().__init__()
         self.setObjectName("statCard")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setAttribute(Qt.WA_Hover, True)
         self.setMinimumHeight(104)
         self.setMinimumWidth(0)
@@ -436,7 +438,8 @@ class WatchPanel(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("watchPanel")
-        self.setMinimumHeight(56)
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setMinimumHeight(64)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
         self._watching = False
 
@@ -494,6 +497,8 @@ class WatchPanel(QFrame):
 
     def set_watching(self, watching):
         self._watching = watching
+        self.setProperty("live", bool(watching))
+        restyle(self)
         word = tr("watch.watching") if watching else tr("watch.paused")
         self.status.set_live(watching, word)
         self.toggle.setText(tr("watch.stop") if watching else tr("watch.start"))

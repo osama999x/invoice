@@ -406,6 +406,7 @@ class DropZone(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("dropPanel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setAcceptDrops(True)
         self._busy = False
         self.setMinimumHeight(200)
@@ -531,6 +532,7 @@ class InvoicePreview(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("previewPanel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setMinimumWidth(280)
         self.setMinimumHeight(200)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -850,6 +852,7 @@ class ActivityLog(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("panel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setMinimumHeight(140)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
@@ -986,6 +989,7 @@ class ProcessingQueue(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("queuePanel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
         self._last = None
         self.title = QLabel(tr("queue.title"))

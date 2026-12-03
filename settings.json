@@ -1,10 +1,10 @@
 {
   "storage_root": "D:\\InvoiceAutomation",
   "language": "en",
-  "report_email_dpapi": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAUo1FFWA9ok2k78v1LbP/tAAAAAAuAAAAUABPAEwASQBDAEEATABDAE8AIAByAGUAcABvAHIAdAAgAGUAbQBhAGkAbAAAABBmAAAAAQAAIAAAAKatnRsjaN9oTRTaj1cRZQ07pekogr9QDUem7Z6haG+rAAAAAA6AAAAAAgAAIAAAAGJU+a/bGRAqPrAthhLVcAnxONk2Tcp3ZKRcnyNNOtltIAAAAI0wCBpA3WG1si0iYStav6j72aMyH2QLD8lwtmNfQxlEQAAAAMv1aep/vo0oLSS3TZv9TeoutHdstdk8IVfrpDPnSXC3Pv3KYhDk4CzISYJ2HdHWd61lMmBUVRY/LCHz/mSpylE=",
-  "report_cron": "49 2 * * *",
+  "report_email_dpapi": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAUo1FFWA9ok2k78v1LbP/tAAAAAAuAAAAUABPAEwASQBDAEEATABDAE8AIAByAGUAcABvAHIAdAAgAGUAbQBhAGkAbAAAABBmAAAAAQAAIAAAALUMUA2wYZyE7Wx2H6eMFsaByBfTKqzbx+75Hr3EKfHeAAAAAA6AAAAAAgAAIAAAABwwsBfs1/Ft3ptlTugrw3tREkqBvUvag26/5nOmGt7oIAAAAATiPi7vwy1w5SYvNEiRpHGf2eHXjxBxjyylrpDy9ZgxQAAAAOBTOWhFXRlaW2mUJbwIqr+kt2nr/7EnVKkzfUSDIt4PEb5Q1FngEIszu109F8eu67wQRhM9n2ri1BZFyNDeCLo=",
+  "report_cron": "51 13 * * *",
   "report_schedule_mode": "custom",
   "report_timezone": "Asia/Karachi",
   "smtp_password_sealed": "1NMSfYsaQ4fFIlNhF8RYGTpcqBOKpd0zOOZN6bEwV7s=",
-  "report_last_slot": "2026-12-02T02:49"
+  "report_last_slot": "2026-12-03T13:51"
 }

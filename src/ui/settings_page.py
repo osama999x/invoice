@@ -244,7 +244,6 @@ class SettingsPage(QWidget):
 
         column = QWidget()
         column.setMinimumWidth(0)
-        column.setMaximumWidth(760)
         column.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         column_layout = QVBoxLayout(column)
         column_layout.setContentsMargins(0, 0, 0, 0)
@@ -260,7 +259,8 @@ class SettingsPage(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 28)
         layout.setSpacing(0)
-        layout.addWidget(column, 1)
+        layout.setAlignment(Qt.AlignTop)
+        layout.addWidget(column, 1, Qt.AlignTop)
 
         self.notice.connect(self._apply_notice)
         self._clock = QTimer(self)
@@ -282,6 +282,7 @@ class SettingsPage(QWidget):
     def _card(self, icon_name, title_fn, rows):
         card = QFrame()
         card.setObjectName("panel")
+        card.setAttribute(Qt.WA_StyledBackground, True)
         card.setMinimumWidth(0)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         icon = QLabel()

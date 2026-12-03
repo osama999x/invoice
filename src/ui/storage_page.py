@@ -106,6 +106,7 @@ class StoragePage(QWidget):
 
         card = QFrame()
         card.setObjectName("panel")
+        card.setAttribute(Qt.WA_StyledBackground, True)
         card.setMinimumWidth(0)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         card_layout = QVBoxLayout(card)
@@ -117,7 +118,6 @@ class StoragePage(QWidget):
 
         column = QWidget()
         column.setMinimumWidth(0)
-        column.setMaximumWidth(760)
         column.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         column_layout = QVBoxLayout(column)
         column_layout.setContentsMargins(0, 0, 0, 0)
@@ -129,7 +129,8 @@ class StoragePage(QWidget):
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 28)
-        layout.addWidget(column, 1)
+        layout.setAlignment(Qt.AlignTop)
+        layout.addWidget(column, 1, Qt.AlignTop)
         self.reload(False)
         self._fit_height()
 
@@ -201,6 +202,7 @@ class StoragePage(QWidget):
     def _folder_card(self, title, path, kind):
         card = QFrame()
         card.setObjectName("folderCard")
+        card.setAttribute(Qt.WA_StyledBackground, True)
         card.setMinimumWidth(0)
         caption = QLabel(title)
         caption.setObjectName("detailCaption")

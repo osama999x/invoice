@@ -199,6 +199,7 @@ class InvoiceTable(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName("panel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.model = InvoiceModel()
         self.view = InvoiceView()

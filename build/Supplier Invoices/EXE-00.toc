@@ -74,7 +74,7 @@
  [],
  False,
  False,
- 1796248258,
+ 1796288873,
  [('runw.exe',
    'D:\\InvoiceAutomation\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe',
    'EXECUTABLE')],

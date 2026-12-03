@@ -49,6 +49,31 @@ def schedule_fit(widget):
     timer.start()
 
 
+def rise_in(widget, duration=220):
+    """Fade a page in and lift it a few pixels. Stays off when motion is reduced."""
+    fade_in(widget, 0, min(duration, 200))
+    if widget is None or not motion_enabled():
+        return None
+    margins = widget.contentsMargins()
+    start = margins.top() + 14
+    anim = QVariantAnimation(widget)
+    anim.setStartValue(start)
+    anim.setEndValue(margins.top())
+    anim.setDuration(duration)
+    anim.setEasingCurve(QEasingCurve.OutCubic)
+
+    def _apply(value, margins=margins):
+        try:
+            widget.setContentsMargins(margins.left(), int(value), margins.right(), margins.bottom())
+        except RuntimeError:
+            pass
+
+    anim.valueChanged.connect(_apply)
+    anim.start()
+    widget._rise_anim = anim
+    return anim
+
+
 def fade_in(widget, delay=0, duration=_DURATION):
     """Fade a widget in, then drop the effect so text stays sharp."""
     if widget is None or not motion_enabled():

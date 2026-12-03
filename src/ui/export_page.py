@@ -49,7 +49,6 @@ class ExportPage(QWidget):
 
         column = QWidget()
         column.setMinimumWidth(0)
-        column.setMaximumWidth(760)
         column.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         column_layout = QVBoxLayout(column)
         column_layout.setContentsMargins(0, 0, 0, 0)
@@ -63,7 +62,8 @@ class ExportPage(QWidget):
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 28)
-        layout.addWidget(column, 1)
+        layout.setAlignment(Qt.AlignTop)
+        layout.addWidget(column, 1, Qt.AlignTop)
         self._fit_height()
 
     def showEvent(self, event):
@@ -85,6 +85,7 @@ class ExportPage(QWidget):
     def _card(self, icon_name, title_key, body_key):
         card = QFrame()
         card.setObjectName("panel")
+        card.setAttribute(Qt.WA_StyledBackground, True)
         card.setMinimumWidth(0)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         icon = QLabel()

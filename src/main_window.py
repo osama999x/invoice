@@ -24,7 +24,7 @@ import paths
 from processor import resolve_pending_for_supplier
 from ui.dialogs import InvoiceDetailsDialog, ReportEmailDialog, RegisterSupplierDialog
 from ui.export_page import ExportPage
-from ui.motion import fade_in
+from ui.motion import fade_in, rise_in
 from ui.invoice_table import InvoiceTable
 from ui.settings_page import SettingsPage
 from ui.storage_page import StoragePage
@@ -210,9 +210,15 @@ class MainWindow(QMainWindow):
         if not changed:
             return
         page = self.pages.currentWidget()
-        bar = getattr(page, "verticalScrollBar", None)
-        if callable(bar):
-            bar().setValue(0)
+
+        def _pin_top(area=page):
+            bar = getattr(area, "verticalScrollBar", None)
+            if callable(bar):
+                bar().setValue(bar().minimum())
+
+        _pin_top()
+        QTimer.singleShot(0, _pin_top)
+        rise_in(page)
 
     def show_dashboard(self):
         self._show_page(0, "nav.dashboard")

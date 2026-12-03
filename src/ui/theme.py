@@ -121,7 +121,11 @@ QLabel#statValue {{
 QFrame#panel, QFrame#watchPanel, QFrame#dropPanel, QFrame#previewPanel, QFrame#queuePanel {{
     background: {WHITE};
     border: 1px solid {BORDER};
-    border-radius: 14px;
+    border-radius: 16px;
+}}
+QFrame#watchPanel[live="true"] {{
+    border: 1px solid #BBF7D0;
+    background: #F8FDF9;
 }}
 QLabel#previewImage {{
     background: {SURFACE};
@@ -249,9 +253,7 @@ QPushButton:hover {{
     border: 1px solid #C5CCE0;
 }}
 QPushButton:pressed {{
-    background: {BORDER};
-    padding-top: 9px;
-    padding-bottom: 7px;
+    background: {SURFACE};
 }}
 QPushButton:disabled {{
     color: {MUTED};
@@ -263,7 +265,7 @@ QPushButton[primary="true"] {{
     color: {WHITE};
     border: 1px solid {BLUE};
 }}
-QPushButton[primary="true"]:hover {{
+QPushButton[primary="true"]:hover, QPushButton[primary="true"]:pressed {{
     background: {BLUE_HOVER};
     border: 1px solid {BLUE_HOVER};
 }}
