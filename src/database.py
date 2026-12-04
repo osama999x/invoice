@@ -291,7 +291,7 @@ def list_pending_for_tax_id(tax_id):
     return [dict(row) for row in rows]
 
 
-def list_invoices(search="", limit=500):
+def list_invoices(search="", limit=500, status=""):
     sql = """
         SELECT i.id, i.invoice_date, s.name, s.tax_id, i.invoice_id,
                i.total_incl_vat, i.status, i.final_path, i.source_path,
@@ -300,19 +300,27 @@ def list_invoices(search="", limit=500):
         JOIN suppliers s ON s.id = i.supplier_id
     """
     params = []
+    clauses = []
     search = search.strip()
     if search:
         escaped = (
             search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         )
         like = f"%{escaped}%"
-        sql += """
-            WHERE s.name LIKE ? ESCAPE '\\'
-               OR i.invoice_id LIKE ? ESCAPE '\\'
-               OR IFNULL(i.pending_tax_id, '') LIKE ? ESCAPE '\\'
-               OR s.tax_id LIKE ? ESCAPE '\\'
-        """
+        clauses.append(
+            """(
+                s.name LIKE ? ESCAPE '\\'
+                OR i.invoice_id LIKE ? ESCAPE '\\'
+                OR IFNULL(i.pending_tax_id, '') LIKE ? ESCAPE '\\'
+                OR s.tax_id LIKE ? ESCAPE '\\'
+            )"""
+        )
         params.extend((like, like, like, like))
+    if status:
+        clauses.append("i.status = ?")
+        params.append(status)
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
     sql += " ORDER BY i.id DESC LIMIT ?"
     params.append(int(limit))
     with get_connection() as conn:
@@ -396,47 +404,50 @@ def export_data(export_dir):
     suppliers = list_suppliers(include_system=True)
     invoices = list_invoices(limit=100000)
 
-    with suppliers_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(
-            handle, fieldnames=["tax_id", "name", "folder_name", "created_at"]
-        )
+    from i18n import tr
+    from report_email import status_label
+
+    nif = tr("csv.nif")
+    name = tr("csv.name")
+    folder = tr("csv.folder")
+    created = tr("csv.created")
+    with suppliers_path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=[nif, name, folder, created])
         writer.writeheader()
         for row in suppliers:
             writer.writerow(
                 {
-                    "tax_id": row["tax_id"],
-                    "name": row["name"],
-                    "folder_name": row["folder_name"],
-                    "created_at": row.get("created_at", ""),
+                    nif: row["tax_id"],
+                    name: row["name"],
+                    folder: row["folder_name"],
+                    created: row.get("created_at", ""),
                 }
             )
 
-    with invoices_path.open("w", newline="", encoding="utf-8") as handle:
+    invoice_date = tr("csv.invoice_date")
+    supplier = tr("report.col.supplier")
+    invoice = tr("report.col.number")
+    total = tr("report.col.total")
+    status = tr("report.col.status")
+    filed = tr("csv.filed")
+    source = tr("csv.source")
+    with invoices_path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.DictWriter(
             handle,
-            fieldnames=[
-                "invoice_date",
-                "supplier",
-                "tax_id",
-                "invoice_id",
-                "total_incl_vat",
-                "status",
-                "final_path",
-                "source_path",
-            ],
+            fieldnames=[invoice_date, supplier, nif, invoice, total, status, filed, source],
         )
         writer.writeheader()
         for row in invoices:
             writer.writerow(
                 {
-                    "invoice_date": row.get("invoice_date", ""),
-                    "supplier": row.get("name", ""),
-                    "tax_id": row.get("tax_id") or row.get("pending_tax_id") or "",
-                    "invoice_id": row.get("invoice_id", ""),
-                    "total_incl_vat": row.get("total_incl_vat", ""),
-                    "status": row.get("status", ""),
-                    "final_path": row.get("final_path") or "",
-                    "source_path": row.get("source_path") or "",
+                    invoice_date: row.get("invoice_date", ""),
+                    supplier: row.get("name", ""),
+                    nif: row.get("tax_id") or row.get("pending_tax_id") or "",
+                    invoice: row.get("invoice_id", ""),
+                    total: row.get("total_incl_vat", ""),
+                    status: status_label(row.get("status")),
+                    filed: row.get("final_path") or "",
+                    source: row.get("source_path") or "",
                 }
             )
 

@@ -7,7 +7,7 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 from database import list_report_invoices
-from i18n import tr
+from i18n import language, tr
 from mailer import report_timezone, timezone_label
 from ui.formatters import format_date, format_money
 
@@ -111,31 +111,49 @@ def _arrived_label(row, zone):
     return format_date(arrived.isoformat())
 
 
+def status_label(status):
+    """Status word in the language selected in the app."""
+    if not status:
+        return ""
+    key = f"status.{status}"
+    label = tr(key)
+    return status if label == key else label
+
+
 def attachment_bytes(rows, zone):
+    arrived = tr("report.col.date")
+    invoice_date = tr("csv.invoice_date")
+    supplier = tr("report.col.supplier")
+    nif = tr("csv.nif")
+    invoice = tr("report.col.number")
+    total = tr("report.col.total")
+    vat = tr("csv.vat")
+    status = tr("report.col.status")
     invoices = _csv_bytes(
-        ["arrived", "invoice_date", "supplier", "tax_id", "invoice_id", "total_incl_vat", "total_vat", "status"],
+        [arrived, invoice_date, supplier, nif, invoice, total, vat, status],
         [
             {
-                "arrived": (
-                    arrived.isoformat()
-                    if (arrived := _arrived_on(row.get("created_at"), zone))
+                arrived: (
+                    arrived_day.isoformat()
+                    if (arrived_day := _arrived_on(row.get("created_at"), zone))
                     else ""
                 ),
-                "invoice_date": row.get("invoice_date") or "",
-                "supplier": row.get("supplier") or "",
-                "tax_id": row.get("tax_id") or row.get("pending_tax_id") or "",
-                "invoice_id": row.get("invoice_id") or "",
-                "total_incl_vat": row.get("total_incl_vat") or 0,
-                "total_vat": row.get("total_vat") or 0,
-                "status": row.get("status") or "",
+                invoice_date: row.get("invoice_date") or "",
+                supplier: row.get("supplier") or "",
+                nif: row.get("tax_id") or row.get("pending_tax_id") or "",
+                invoice: row.get("invoice_id") or "",
+                total: row.get("total_incl_vat") or 0,
+                vat: row.get("total_vat") or 0,
+                status: status_label(row.get("status")),
             }
             for row in rows
         ],
     )
+    count = tr("report.col.invoices")
     suppliers = _csv_bytes(
-        ["supplier", "invoices", "total_incl_vat"],
+        [supplier, count, total],
         [
-            {"supplier": name, "invoices": info["count"], "total_incl_vat": round(info["total"], 2)}
+            {supplier: name, count: info["count"], total: round(info["total"], 2)}
             for name, info in _supplier_rows(rows)
         ],
     )
@@ -206,7 +224,7 @@ def render_plain(mode, when, start, end, rows, zone):
                     row.get("supplier") or "",
                     row.get("invoice_id") or "",
                     _money(row.get("total_incl_vat")),
-                    tr(f"status.{row.get('status')}") if row.get("status") else "",
+                    status_label(row.get("status")),
                 ]
             )
         )
@@ -269,7 +287,7 @@ def render_html(mode, when, start, end, rows, zone):
             f"{escape(tr('report.more', shown=len(shown), total=len(rows)))}</p>"
         )
     return f"""<!DOCTYPE html>
-<html><body style="margin:0;padding:0;background:#F5F6FA;font-family:Segoe UI,Arial,sans-serif;">
+<html lang="{escape(language())}"><body style="margin:0;padding:0;background:#F5F6FA;font-family:Segoe UI,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6FA;padding:24px 12px;">
 <tr><td align="center">
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;background:#FFFFFF;border-radius:16px;overflow:hidden;">
@@ -323,7 +341,7 @@ def render_html(mode, when, start, end, rows, zone):
 
 def _pill(status):
     color, background = _STATUS_COLOR.get(status, ("#718096", "#F3F4F6"))
-    label = tr(f"status.{status}") if status else "—"
+    label = status_label(status) or "—"
     return (
         f'<span style="display:inline-block;padding:3px 8px;border-radius:999px;'
         f'background:{background};color:{color};font-size:12px;font-weight:700;">{escape(label)}</span>'

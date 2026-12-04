@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QTimer, QUrl
-from PySide6.QtGui import QDesktopServices, QFont
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QDesktopServices, QFont, QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
@@ -171,6 +171,11 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(shell_wrap)
         self.toasts = ToastHost(shell_wrap)
 
+        self._refresh_timer = QTimer(self)
+        self._refresh_timer.setSingleShot(True)
+        self._refresh_timer.setInterval(40)
+        self._refresh_timer.timeout.connect(self._refresh_now)
+        self._install_shortcuts()
         self.topbar.set_storage_path(paths.ROOT)
         self.watch_panel.set_input_path(paths.INPUT_FOLDER)
         self.refresh()
@@ -263,6 +268,14 @@ class MainWindow(QMainWindow):
         fade_in(self.watch_panel, 170, 200)
 
     def refresh(self):
+        """Coalesce bursts of worker signals into one database read."""
+        timer = getattr(self, "_refresh_timer", None)
+        if timer is None:
+            self._refresh_now()
+            return
+        timer.start()
+
+    def _refresh_now(self):
         stats = get_stats()
         self._stats = stats
         self.stats.show_stats(stats)
@@ -278,6 +291,33 @@ class MainWindow(QMainWindow):
                 tr("demo.dialog.title"),
                 tr("demo.dialog.body", limit=demo_limit.LIMIT),
             )
+
+    def _install_shortcuts(self):
+        self._shortcuts = []
+        pages = (
+            ("Ctrl+1", self.show_dashboard),
+            ("Ctrl+2", self.show_suppliers),
+            ("Ctrl+3", self.show_storage),
+            ("Ctrl+4", self.show_export),
+            ("Ctrl+5", self.show_settings),
+        )
+        for sequence, handler in pages:
+            shortcut = QShortcut(QKeySequence(sequence), self)
+            shortcut.setContext(Qt.ApplicationShortcut)
+            shortcut.activated.connect(handler)
+            self._shortcuts.append(shortcut)
+        find = QShortcut(QKeySequence("Ctrl+F"), self)
+        find.setContext(Qt.ApplicationShortcut)
+        find.activated.connect(self._focus_invoice_search)
+        self._shortcuts.append(find)
+        again = QShortcut(QKeySequence("F5"), self)
+        again.setContext(Qt.ApplicationShortcut)
+        again.activated.connect(self.refresh)
+        self._shortcuts.append(again)
+
+    def _focus_invoice_search(self):
+        self.show_dashboard()
+        self.invoices.search.setFocus()
 
     def _on_processing(self, path):
         self._current_pdf = path or ""
@@ -530,8 +570,19 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         reports = getattr(self, "_reports", None)
         if reports is not None:
+            reports.stop()
             try:
                 reports.message.disconnect(self.activity.append_line)
+            except (RuntimeError, TypeError):
+                pass
+        for signal, slot in (
+            (self.worker.log_message, self.activity.append_line),
+            (self.worker.changed, self.refresh),
+            (self.worker.active, self._on_active),
+            (self.worker.processing, self._on_processing),
+        ):
+            try:
+                signal.disconnect(slot)
             except (RuntimeError, TypeError):
                 pass
         self.preview.shutdown()
@@ -549,6 +600,9 @@ def main():
     else:
         _boot_error = None
 
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
     app = QApplication(sys.argv)
     set_language(paths.load_settings().get("language", "en"), persist=False)
     app.setApplicationName(paths.APP_NAME)

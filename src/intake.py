@@ -34,8 +34,8 @@ class InvoiceWorker(QObject):
     def submit(self, path):
         """Queue one PDF.
 
-        Returns "accepted", "processing" when that file is already in progress,
-        or "seen" when it was processed before.
+        Returns "accepted", "processing" when this same file is already in
+        progress, or "seen" when it was processed before.
         """
         path = Path(path)
         if path.exists() and source_already_seen(path):

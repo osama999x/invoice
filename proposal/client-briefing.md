@@ -1,114 +1,224 @@
-# POLICALÇO Invoice Organization — client briefing
+# Speaking notes — POLICALÇO Invoice Organization
 
-This is the working Windows app for organizing supplier invoices from scans. It reads the Portuguese AT QR code, files each PDF by supplier, and emails a report on a schedule the client chooses.
+Read this while the app is open. Short lines. Point at the screen when a line says **Point**.
 
-The date printed on the invoice does not decide which email it appears in. The report uses the day the PDF arrived in the app, in the timezone selected in Settings.
+---
 
-## What the app does
+## Open (about 20 seconds)
 
-1. A scanner, or a person, drops one PDF into the `input` folder.
-2. The app reads the QR code and checks the supplier tax number (NIF).
-3. It files the PDF and records one row: supplier, invoice number, printed date, amounts, and status.
-4. At the scheduled time it emails a report of the invoices that arrived in that period. Two CSV files are attached.
+“This is the invoice organizer we built for POLICALÇO.
 
-The same file is never processed twice. Registering a supplier later does not change the day the invoice arrived.
+A scan comes in as a PDF. The app reads the tax QR code on it, finds the supplier, and files the PDF in the right folder. Once a day, or on the schedule you choose, it emails a report of what arrived.
 
-## Where files live
+It stays on this PC. The invoices are not uploaded anywhere. The only thing that leaves the computer is the report email.”
 
-The client picks the folder in **Storage**. The app creates:
+---
 
-| Path | Role |
-|---|---|
-| `input` | Watched folder. New PDFs land here. |
-| `output\Supplier\Year\Month\` | Filed invoices. The name is `InvoiceNumber_DD_MM_YYYY.pdf`. |
-| `output\Others\` | PDFs whose QR could not be read. |
-| `invoices.db` | Local database. Nothing is sent to a server except the report email. |
+## What we built
 
-Settings, including the report address and schedule, stay in `settings.json` next to the app.
+“The job was: take supplier invoices from the scanner and organize them.
 
-## What happens to each PDF
+We did not build software that issues invoices. The QR code is already printed by the supplier. We only read it.
 
-| Status | When | What the client sees |
-|---|---|---|
-| Processed | The supplier NIF is already registered, and this invoice number is new. | PDF moves into that supplier’s year/month folder. Amounts count in the totals. |
-| Unknown supplier | The QR is valid, but that NIF is not registered yet. | The invoice waits. After the supplier is saved, the app files every waiting invoice for that NIF. |
-| Duplicate | That supplier and invoice number were already filed. | A new row is recorded. The original file is left where it is. It is not added to the money total. |
-| Others | No QR, an unreadable QR, or a PDF that fails the checks. | The file moves to `output\Others`. It is listed in the report and is not added to the money total. |
+One scan is one invoice. One PDF in, one row in the list.”
 
-Built-in suppliers on a new database: NOS Comunicações, Topázio da Feira, and the Others folder. Any other supplier is added on the Suppliers page with NIF, name, and folder name.
+---
 
-## What the QR is used for
+## Walk the screen
 
-The app reads the AT QR. It does not generate QR codes.
+Stay on **Dashboard** for this part.
 
-| Field | Use |
-|---|---|
-| A | Supplier NIF |
-| B | Customer NIF, when present |
-| F | Document date, used for the folder and the file name |
-| G | Invoice number, used for the file name and the duplicate check |
-| N | VAT total |
-| O | Total with VAT |
+**Point at the left menu.**
 
-## Email reports
+“Five places.
 
-Settings → Report schedule. The clock time is the time in the timezone chosen there, not the timezone of the PC.
+Dashboard is the daily work.
+Suppliers is the list of companies, matched by tax number, the NIF.
+Storage is where the files live on this PC.
+Export is a full spreadsheet of everything saved so far.
+Settings is who receives the email, and when.”
 
-The email is a snapshot of invoices already saved when the clock reaches that time. Set the send time after the day’s invoices have arrived. An invoice that arrives later the same day is not added to an email that already went out.
+**Point at the top.**
 
-The money total includes **processed** invoices only. Unknown supplier, unreadable, and duplicate rows are listed with their status and are left out of the total. The message shows up to 30 rows. The attached `invoices.csv` has every invoice in the period, with both the arrival day and the date printed on the invoice.
+“The title is the page you are on. The line under it is the documents folder. English or Portuguese is in the sidebar. The report email uses whichever language is selected when it sends.”
 
-### Daily
+**Point at the number cards.**
 
-Every invoice that arrived on that calendar day, whatever date is printed on the PDF.
+“Total invoices — every row we have saved.
+Processed — filed under a known supplier.
+Unknown suppliers — QR was fine, but that NIF is not in the list yet.
+Others — we could not use the QR.
+Duplicates — this invoice number was already filed for that supplier.
+Total spent — money from processed invoices only. The other statuses are listed, and they are not added to this number.”
 
-Example: the report runs on 3 December. A PDF dropped on 3 December whose invoice is dated 9 March is included. A PDF dropped on 2 December is not.
+**Point at Upload invoices.**
 
-### Weekly
+“Drop PDFs here, or click and choose them. Same result as the scanner dropping a file into the input folder.”
 
-Monday of that week through the report day. The rest of the week is not included, because those invoices have not arrived yet.
+**Point at Invoice preview.**
 
-Example: the report runs on Wednesday 2 December. It includes invoices that arrived on Monday 30 November, Tuesday 1 December, and Wednesday 2 December.
+“The page of the PDF we are looking at. Open it if you want the full file.”
 
-### Monthly
+**Point at Processing.**
 
-From the 1st of the current month through the report day.
+“What the app is doing right now. Idle means it is waiting for the next PDF.”
 
-Example: the report runs on the 26th. It includes invoices that arrived from the 1st through the 26th. Invoices that arrive on the 27th wait for a later report whose window covers that day.
+**Point at the watch bar.**
 
-### Yearly
+“Watching means the app is looking at the input folder. Start watching / Stop watching turns that on and off. The path is the folder the scanner should use. The storage button jumps to the Storage page.”
 
-From 1 January through the report day.
+**Point at Recent invoices.**
 
-Example: the report runs on 15 October. It includes invoices that arrived from 1 January through 15 October.
+“Every invoice, newest first. Search by supplier, NIF, or invoice number. Filter by status. Click a row to see the PDF. If the status is unknown supplier, you can register that company from the row.”
 
-### Custom cron
+**Point at Activity.**
 
-The five-field expression only decides **when** the email is sent. Each custom email lists every invoice the app has received up to that day. If the app has been running for two years, those two years of arrivals are in the email.
+“A plain log of what just happened. Useful when a file does not file the way you expected.”
 
-Example: `0 8 * * 1` sends at 08:00 every Monday and attaches the full history saved so far.
+---
 
-## Pages
+## How one invoice moves
 
-| Page | Use |
-|---|---|
-| Dashboard | Counts, totals, invoice list, drop zone, preview, activity log, folder watch. |
-| Suppliers | Search, add, and update a supplier by NIF. Saving a new NIF files the invoices that were waiting for it. |
-| Storage | Choose the documents folder. Shows whether input, output, Others, and the database are reachable. |
-| Export | Writes `suppliers.csv` and `invoices.csv` to a folder the user picks. This is the full database, not one report period. |
-| Settings | Report address, daily / weekly / monthly / yearly / custom schedule, timezone, mailbox password, and a test email. |
+Say this as the story, then show one PDF if you have one.
 
-Language in the sidebar: English or Portuguese. The report is sent in the language selected at send time.
+“1. The scanner, or a person, puts one PDF into the input folder.
+2. The app reads the Portuguese tax QR.
+3. It checks three things: is this invoice for POLICALÇO, is the supplier already registered, and is this invoice number new.
+4. It files the PDF and adds one row: supplier, invoice number, the date printed on the invoice, the amounts, and a status.
 
-## What this app does not do
+The date printed on the paper is used for the folder and the file name.
+The day it arrived in the app is a different day. That arrival day is what the email report uses.”
 
-- It does not issue invoices or generate the AT QR code.
-- It does not post invoices to Centralgest or any accounting API.
-- It does not upload the PDF archive. Only the scheduled report email leaves the PC.
-- It does not repeat an invoice in a later daily report just because the invoice’s printed date is old. Once its arrival day has passed, it belongs to that day, that week, that month, and that year.
+**Point at Storage if they ask where it went.**
 
-## Sharing the app
+“You choose the documents folder. The app creates the rest.
 
-Build with PyInstaller (`Supplier Invoices.spec`). Send the whole `dist\POLICALCO Invoice Organization` folder as a zip, by Drive or USB. Do not commit `dist` or `build` to git: the OpenCV library used to read QR codes makes a single file larger than GitHub allows.
+- `input` — the scanner drops files here.
+- `output`, then the supplier name, then year, then month. The file is named invoice number, then day, month, year.
+- `output\Others` — PDFs we could not file from the QR.
+- `invoices.db` — the list, on this PC. Nothing in that database is sent to a server except the report email.”
 
-The next build leaves out the unused OpenCV video library (about 30 MB). QR reading still uses OpenCV on the scanned page, so the folder remains a desktop app of roughly this size.
+---
+
+## The four cases
+
+Use these if they ask “what if…”.
+
+**Processed.**
+“The QR is valid, the customer is POLICALÇO, the supplier NIF is already in the list, and this invoice number is new. The PDF moves into that supplier’s year and month folder. The amount counts in Total spent.”
+
+**Unknown supplier.**
+“The QR is valid, but we have never saved that NIF. The invoice waits. It is not lost. You open Suppliers, or you register it from the row, and you enter the name and the folder name. The moment you save, every waiting invoice for that NIF is filed.”
+
+**Duplicate.**
+“That supplier and that invoice number were already filed. We keep a row so you can see it happened. We do not move the original file, and we do not add the money again.”
+
+**Others.**
+“No QR, a QR we cannot read, a total that does not make sense, or an invoice that is not addressed to POLICALÇO. The PDF goes to Others. It shows in the list and in the report. It is not added to Total spent.”
+
+“A few suppliers are already in a new installation, including NOS and Topázio da Feira, plus the Others folder. Any other company is added by NIF, name, and folder name.”
+
+---
+
+## What we take from the QR
+
+“We do not create the QR. We read the one the supplier printed.
+
+- A — supplier tax number. This is how we pick the company.
+- B — customer tax number. It must be POLICALÇO. If it is another company, the file goes to Others.
+- F — the date printed on the invoice. This chooses the year and month folder, and the date in the file name.
+- G — the invoice number. This is the file name, and the check for duplicates.
+- N — VAT.
+- O — total with VAT. This is the amount in Total spent, for processed invoices.”
+
+---
+
+## Suppliers, Storage, Export
+
+**Suppliers.**
+“Search the list. Add or update a company by NIF. Saving a NIF that had waiting invoices files those invoices immediately.”
+
+**Storage.**
+“Choose any folder on this PC. After you save, input, output, Others, and the database live there. The watch path changes to the new input folder. Settings themselves stay next to the app, in settings.json.”
+
+**Export.**
+“Choose a folder. You get two CSV files: every supplier, and every invoice. This is the full database. It is not limited to one email period.”
+
+---
+
+## The email clock
+
+Open **Settings** before this part.
+
+**Point at Email settings.**
+
+“This address receives the report. Clear it and save if you want the emails to stop.”
+
+**Point at Report schedule.**
+
+“Repeat is Daily, Weekly, Monthly, Yearly, or a custom expression.
+
+The time you set is the time in the timezone chosen here. Eight in the morning means eight in that timezone, even if the PC clock is set differently.
+
+The email is a snapshot of invoices already saved when that time arrives. Set the send time for after the day’s scans are in. A PDF that arrives later is not pushed into an email that already went out. It belongs to the next report whose window covers that arrival day.
+
+The message shows a short table. Two files are attached: suppliers.csv and invoices.csv. The invoice file has both days: the day it arrived, and the date printed on the paper.
+
+Total money in the email is processed invoices only.”
+
+**Daily.**
+“Every invoice that arrived on that calendar day. The printed date does not matter.
+
+Example: the report runs on 3 December. A PDF dropped on 3 December is included, even if the invoice is dated in March. A PDF dropped on 2 December is not.”
+
+**Weekly.**
+“From Monday of that week through the day the email sends. Later days of the week are not in it yet, because those invoices have not arrived.
+
+Example: the email goes on Wednesday. It includes Monday, Tuesday, and Wednesday.”
+
+**Monthly.**
+“From the 1st of this month through the day the email sends.
+
+Example: it sends on the 26th. The 1st through the 26th are included. The 27th waits for a later report.”
+
+**Yearly.**
+“From 1 January through the day the email sends.
+
+Example: it sends on 15 October. Everything that arrived from 1 January through 15 October is included.”
+
+**Custom expression.**
+“This is the same clock, written as five numbers: minute, hour, day of the month, month, weekday.
+
+Example: `0 8 * * 1` means every Monday at 08:00.
+
+A custom email is the full history saved in the app up to that day. It is not only that week. If the app has been running for two years, those two years are in the email.”
+
+**Point at Next delivery.**
+
+“This is the next time a report will go out. If a planned time was missed because the PC was off, that missed report is still due the next time the app is open.”
+
+**Point at SMTP and Send test email.**
+
+“The mailbox password stays on this PC. Send test email sends one report now, so you can see the message before the schedule runs.”
+
+---
+
+## If they ask what it does not do
+
+“It organizes invoices you already received.
+
+It does not create invoices, and it does not print the tax QR.
+
+It does not send invoices into Centralgest or any accounting system.
+
+It does not upload the PDF archive. The archive stays in the folder you chose.
+
+It does not put the same invoice into a later daily email just because the date on the paper is old. The arrival day decides the report.”
+
+---
+
+## Close
+
+“Scanner into input. QR decides the supplier, the folder, and the file name. The list and the totals update immediately. The email goes out on the schedule you set, for the invoices that arrived in that window.
+
+I can run one invoice now, and then open Settings and show the next delivery time.”
