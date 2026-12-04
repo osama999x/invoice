@@ -18,7 +18,7 @@ from database import (
 from file_service import build_target_path, move_invoice, move_to_others, wait_until_ready
 from i18n import tr
 from orientation import upright_pdf
-import demo_limit
+import allowance
 import paths
 
 
@@ -38,10 +38,10 @@ def _file_processed(supplier, invoice, pdf_path):
 def process_invoice(pdf_path):
     """Process one PDF and return a dict describing what happened."""
     pdf_path = Path(pdf_path)
-    if not demo_limit.can_process():
+    if not allowance.can_process():
         return {
             "status": "demo_limit",
-            "reason": tr("demo.reason", limit=demo_limit.LIMIT),
+            "reason": allowance.block_reason(),
             "invoice": None,
         }
     try:
@@ -71,7 +71,7 @@ def process_invoice(pdf_path):
             original,
             final_path,
         )
-        demo_limit.consume()
+        allowance.consume()
         return {
             "status": "others",
             "reason": str(error),
@@ -89,7 +89,7 @@ def process_invoice(pdf_path):
             pdf_path,
             pending_tax_id=invoice["issuer_tax_id"],
         )
-        demo_limit.consume()
+        allowance.consume()
         return {
             "status": "unknown_supplier",
             "reason": tr("reason.unknown_supplier", tax=invoice["issuer_tax_id"]),
@@ -106,7 +106,7 @@ def process_invoice(pdf_path):
         }
 
     result = _file_processed(supplier, invoice, pdf_path)
-    demo_limit.consume()
+    allowance.consume()
     return result
 
 

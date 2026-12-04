@@ -1,4 +1,12 @@
 .venv/
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/keys/private.pem
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+license.json
 build/
 dist/
 __pycache__/

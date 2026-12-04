@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from i18n import tr
-import demo_limit
+import allowance
 from ui.icons import icon_pixmap
 from ui.motion import animate_number, fade_in, motion_enabled
 from ui.preview import PdfPreviewWorker
@@ -302,7 +302,7 @@ class DropSurface(QWidget):
     def _sync_copy(self):
         if self._locked and not self._hot and not self._busy:
             self.title.setText(tr("demo.stopped_title"))
-            self.hint.setText(tr("demo.stopped_hint", limit=demo_limit.LIMIT))
+            self.hint.setText(tr("demo.stopped_hint", limit=allowance.limit_total()))
             return
         if self._hot:
             self.title.setText(tr("drop.release"))

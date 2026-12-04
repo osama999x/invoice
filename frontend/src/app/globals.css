@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Segoe UI", sans-serif;
+  --color-brand: #193a9b;
+  --color-brand-hover: #142f7e;
+  --color-brand-soft: #eef2ff;
+  --color-ink: #202638;
+  --color-muted: #718096;
+  --color-line: #e4e7f0;
+  --color-canvas: #f5f6fa;
+  --color-card: #ffffff;
+  --color-danger: #c51e32;
+  --color-danger-soft: #fdecec;
+  --color-ok: #15803d;
+  --color-ok-soft: #e8f7ef;
+  --color-warn: #b45309;
+  --color-warn-soft: #fff7ed;
+}
+
+.dark {
+  --color-brand-soft: #243056;
+  --color-ink: #eef1f8;
+  --color-muted: #a8b0c2;
+  --color-line: #2c3348;
+  --color-canvas: #10131b;
+  --color-card: #1b2030;
+  --color-danger-soft: #3a1c24;
+  --color-ok-soft: #143326;
+  --color-warn-soft: #3a2a16;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.rise { animation: rise 0.45s ease both; }
+.grow { transform-origin: left; animation: grow 0.6s ease both; }
+
+body { background: var(--color-canvas); color: var(--color-ink); }

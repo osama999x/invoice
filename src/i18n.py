@@ -53,6 +53,22 @@ _STRINGS = {
         "Preview limit of {limit} invoices",
         "Limite de {limit} faturas nesta pré-visualização",
     ),
+    "license.offline": (
+        "Could not reach the license server. New invoices are paused.",
+        "Não foi possível contactar o servidor de licença. As novas faturas ficam em pausa.",
+    ),
+    "license.pending": (
+        "This PC is waiting for a license.",
+        "Este computador está à espera de uma licença.",
+    ),
+    "license.stopped": (
+        "This PC is stopped. New invoices will not be processed.",
+        "Este computador está parado. As novas faturas não serão processadas.",
+    ),
+    "license.limit": (
+        "Invoice limit reached ({used} of {limit}).",
+        "Limite de faturas atingido ({used} de {limit}).",
+    ),
     "demo.dialog.title": (
         "Preview limit reached",
         "Limite da pré-visualização atingido",
