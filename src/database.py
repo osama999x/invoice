@@ -291,7 +291,7 @@ def list_pending_for_tax_id(tax_id):
     return [dict(row) for row in rows]
 
 
-def list_invoices(search="", limit=500):
+def list_invoices(search="", limit=500, status=""):
     sql = """
         SELECT i.id, i.invoice_date, s.name, s.tax_id, i.invoice_id,
                i.total_incl_vat, i.status, i.final_path, i.source_path,
@@ -300,19 +300,27 @@ def list_invoices(search="", limit=500):
         JOIN suppliers s ON s.id = i.supplier_id
     """
     params = []
+    clauses = []
     search = search.strip()
     if search:
         escaped = (
             search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         )
         like = f"%{escaped}%"
-        sql += """
-            WHERE s.name LIKE ? ESCAPE '\\'
-               OR i.invoice_id LIKE ? ESCAPE '\\'
-               OR IFNULL(i.pending_tax_id, '') LIKE ? ESCAPE '\\'
-               OR s.tax_id LIKE ? ESCAPE '\\'
-        """
+        clauses.append(
+            """(
+                s.name LIKE ? ESCAPE '\\'
+                OR i.invoice_id LIKE ? ESCAPE '\\'
+                OR IFNULL(i.pending_tax_id, '') LIKE ? ESCAPE '\\'
+                OR s.tax_id LIKE ? ESCAPE '\\'
+            )"""
+        )
         params.extend((like, like, like, like))
+    if status:
+        clauses.append("i.status = ?")
+        params.append(status)
+    if clauses:
+        sql += " WHERE " + " AND ".join(clauses)
     sql += " ORDER BY i.id DESC LIMIT ?"
     params.append(int(limit))
     with get_connection() as conn:

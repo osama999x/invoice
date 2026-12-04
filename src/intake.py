@@ -32,20 +32,28 @@ class InvoiceWorker(QObject):
         self._thread.start()
 
     def submit(self, path):
+        """Queue one PDF.
+
+        Returns "accepted", "processing" when this same file is already in
+        progress, or "seen" when it was processed before.
+        """
         path = Path(path)
         if path.exists() and source_already_seen(path):
-            return False
-        key = str(path.resolve())
+            return "seen"
+        try:
+            key = str(path.resolve())
+        except OSError:
+            key = str(path)
         with self._lock:
             if key in self._pending:
-                return False
+                return "processing"
             self._pending.add(key)
             self._inflight += 1
             busy = self._inflight == 1
         if busy:
             self.active.emit(True)
         self._queue.put(path)
-        return True
+        return "accepted"
 
     def snapshot(self):
         """Read-only view of work still in flight. Does not change processing."""

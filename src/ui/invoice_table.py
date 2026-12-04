@@ -53,14 +53,29 @@ PATH_ROLE = Qt.UserRole + 1
 ROW_ROLE = Qt.UserRole + 2
 
 
+def _same_row(old, new):
+    return (
+        old.get("id") == new.get("id")
+        and old.get("status") == new.get("status")
+        and old.get("final_path") == new.get("final_path")
+        and old.get("invoice_id") == new.get("invoice_id")
+        and old.get("name") == new.get("name")
+        and old.get("total_incl_vat") == new.get("total_incl_vat")
+    )
+
+
 class InvoiceModel(QAbstractTableModel):
     def __init__(self):
         super().__init__()
         self._rows = []
 
     def set_rows(self, rows):
-        previous = {row.get("id") for row in self._rows}
         incoming = list(rows)
+        if len(incoming) == len(self._rows) and all(
+            _same_row(old, new) for old, new in zip(self._rows, incoming)
+        ):
+            return False
+        previous = {row.get("id") for row in self._rows}
         added = bool(previous) and any(row.get("id") not in previous for row in incoming)
         self.beginResetModel()
         self._rows = incoming
@@ -218,7 +233,7 @@ class InvoiceTable(QFrame):
         self.view.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.view.verticalScrollBar().setSingleStep(16)
         self.view.verticalHeader().setVisible(False)
-        self.view.verticalHeader().setDefaultSectionSize(52)
+        self.view.verticalHeader().setDefaultSectionSize(46)
         self.view.setItemDelegateForColumn(4, StatusDelegate(self.view))
         self._detail_timer = QTimer(self)
         self._detail_timer.setSingleShot(True)
@@ -249,7 +264,11 @@ class InvoiceTable(QFrame):
         self.search.setMinimumWidth(120)
         self.search.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.search.addAction(muted_icon("search"), QLineEdit.LeadingPosition)
-        self.search.textChanged.connect(self.reload)
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(160)
+        self._search_timer.timeout.connect(self.reload)
+        self.search.textChanged.connect(self._search_timer.start)
 
         self.status_filter = QComboBox()
         self.status_filter.setMinimumWidth(150)
@@ -305,10 +324,7 @@ class InvoiceTable(QFrame):
         self.reload()
 
     def reload(self):
-        rows = list_invoices(self.search.text())
-        status = self.status_filter.currentData()
-        if status:
-            rows = [row for row in rows if row.get("status") == status]
+        rows = list_invoices(self.search.text(), status=self.status_filter.currentData() or "")
         self.model.set_rows(rows)
         if rows:
             self.view.set_placeholder("")

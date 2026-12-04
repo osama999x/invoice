@@ -4,6 +4,7 @@ from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, Qt, QTimer,
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QProgressBar,
@@ -94,7 +95,7 @@ class StatCard(QFrame):
         self.setObjectName("statCard")
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setAttribute(Qt.WA_Hover, True)
-        self.setMinimumHeight(104)
+        self.setMinimumHeight(92)
         self.setMinimumWidth(0)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self._number = 0.0
@@ -153,18 +154,35 @@ class StatsRow(QWidget):
         self.duplicates = StatCard(tr("stats.duplicates"), DUPLICATES, "#FFF7ED", "copy")
         self.spent = StatCard(tr("stats.spent"), BLUE, "#EEF2FF", "banknote")
 
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(12)
-        for card in (
-            self.total,
-            self.processed,
-            self.unknown,
-            self.others,
-            self.duplicates,
-            self.spent,
-        ):
-            layout.addWidget(card, 1)
+        self._cols = 0
+        self._grid = QGridLayout(self)
+        self._grid.setContentsMargins(0, 0, 0, 0)
+        self._grid.setHorizontalSpacing(12)
+        self._grid.setVerticalSpacing(12)
+        self._arrange(6)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        width = self.width()
+        if width < 860:
+            cols = 2
+        elif width < 1280:
+            cols = 3
+        else:
+            cols = 6
+        self._arrange(cols)
+
+    def _arrange(self, cols):
+        if cols == self._cols:
+            return
+        self._cols = cols
+        while self._grid.count():
+            self._grid.takeAt(0)
+        for index, card in enumerate(self.cards()):
+            row, column = divmod(index, cols)
+            self._grid.addWidget(card, row, column)
+        for column in range(6):
+            self._grid.setColumnStretch(column, 1 if column < cols else 0)
 
     def show_stats(self, stats):
         by_status = stats.get("by_status") or {}

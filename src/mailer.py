@@ -480,6 +480,9 @@ class ReportService(QObject):
         self._timer.start()
         QTimer.singleShot(1500, self.check)
 
+    def stop(self):
+        self._timer.stop()
+
     def check(self):
         with self._lock:
             if self._busy:

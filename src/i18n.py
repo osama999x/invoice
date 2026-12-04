@@ -210,6 +210,10 @@ _STRINGS = {
         "{name} -> não foi possível adicionar: {error}",
     ),
     "log.queued": ("{name} -> already queued", "{name} -> já está na fila"),
+    "log.already_processed": (
+        "{name} -> already processed",
+        "{name} -> já foi processada",
+    ),
     "log.no_pdf": (
         "This invoice has no filed PDF.",
         "Esta fatura não tem PDF arquivado.",
@@ -341,7 +345,7 @@ _STRINGS = {
     "queue.duplicate": ("Duplicates", "Duplicados"),
     "queue.unreadable": ("Unreadable", "Ilegíveis"),
     "drop.more": ("+ {count} more", "+ {count} mais"),
-    "drop.added": ("Added to the queue", "Adicionado à fila"),
+    "drop.added": ("Processing…", "A processar…"),
     "preview.empty_title": ("No invoice selected", "Nenhuma fatura selecionada"),
     "preview.empty_body": (
         "Select an invoice in the list, or drop a PDF, to preview the real document.",
@@ -386,12 +390,16 @@ _STRINGS = {
     "export.action": ("Choose folder and export", "Escolher pasta e exportar"),
     "export.working": ("Exporting…", "A exportar…"),
     "toast.added_one": (
-        "1 invoice PDF added to the queue.",
-        "1 PDF de fatura adicionado à fila.",
+        "Processing 1 invoice.",
+        "A processar 1 fatura.",
     ),
     "toast.added_many": (
-        "{count} invoice PDFs added to the queue.",
-        "{count} PDFs de fatura adicionados à fila.",
+        "Processing {count} invoices.",
+        "A processar {count} faturas.",
+    ),
+    "toast.already_processed": (
+        "{name} was already processed.",
+        "{name} já foi processada.",
     ),
     "toast.not_pdf": (
         "{name} was skipped because it is not a PDF.",
