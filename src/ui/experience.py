@@ -102,6 +102,8 @@ def log_level(text):
             "ignorad",
             "already queued",
             "já está na fila",
+            "already processed",
+            "já foi processada",
             "not a pdf",
             "não é um pdf",
         )

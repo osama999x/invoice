@@ -292,6 +292,7 @@
   ('decimal',
    'C:\\Users\\osama\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\decimal.py',
    'PYMODULE'),
+  ('demo_limit', 'D:\\InvoiceAutomation\\src\\demo_limit.py', 'PYMODULE'),
   ('difflib',
    'C:\\Users\\osama\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\difflib.py',
    'PYMODULE'),

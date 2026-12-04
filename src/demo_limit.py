@@ -1,6 +1,6 @@
 """Preview cap for the client build.
 
-Four invoices can be organized. After that, new invoices are refused.
+Thirty invoices can be organized. After that, new invoices are refused.
 The count is stored outside the invoice database, so closing the app or
 deleting invoices.db does not start the allowance over.
 """
@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-LIMIT = 4
+LIMIT = 30
 _SECRET = b"policalco-client-preview-v1"
 
 

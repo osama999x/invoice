@@ -416,11 +416,12 @@ class MainWindow(QMainWindow):
                 self.activity.append_line(tr("log.could_not_add", name=source.name, error=error))
                 problems.append(tr("toast.could_not_add", name=source.name))
                 continue
-            if self.worker.submit(staged):
+            result = self.worker.submit(staged)
+            if result in ("accepted", "processing"):
                 added.append(staged.name)
             else:
-                self.activity.append_line(tr("log.queued", name=staged.name))
-                problems.append(tr("log.queued", name=staged.name))
+                self.activity.append_line(tr("log.already_processed", name=staged.name))
+                problems.append(tr("toast.already_processed", name=staged.name))
         if added:
             self.drop_zone.show_files(added)
             key = "toast.added_one" if len(added) == 1 else "toast.added_many"
